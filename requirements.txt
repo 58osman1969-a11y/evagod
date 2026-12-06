@@ -1,3 +1,5 @@
 python-telegram-bot
-pyrogram
+requests
+yt-dlp[default]
+Pyrogram
 py-tgcalls
