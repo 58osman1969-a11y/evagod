@@ -82,16 +82,16 @@ _MC7 = 0x77BB                               # routing seed lo-A
 _MC8 = 0x5930                               # routing seed lo-B
 
 BASE_TOKENS = [
-                 "8907873491:AAGNE10DNWd1SVMoDX-SduFBgONr83BbBMk",
-"8519889403:AAGT_7PBNC3TczkDMKAAPytTLgNjR1CerNQ",
-"8986096338:AAGGHcOy_YZd8SAMthLigbJmYnpQeyO0-p4",
-"8280052592:AAGRR28qjDV7ikr-gtusQXcAT4pbaZwaweU",
-"8608124688:AAHMkH3urVjytl0gFZaVXxxfMyUU7A9HL7k",
-"8811670133:AAH3ToDMY7p6diEUTXif1iekXmtx1cXBU3o",
-"8512981487:AAFE4XrnlomKP62Wl9WANg5-u4YzDmrr5hE",
-"8426328660:AAFrTX6ldx04sxnRwHMwmUv3qHpT9HtBhVU",
-"8841485715:AAEDIdoV3X8DyOiaqIvI49IaCFXUK6wMGhY",
-"8960247052:AAFgg-prWAt30ysvUYGJVXK3c-bZGeVV3EE",
+    "8603854742:AAFcynYCf9U4vy28cClEoa35JmbZuZE_5lM",
+"8858378555:AAFLtavTb-pgpg3llcDKW96sbmvQ9xzf5rc",
+"8985813415:AAHQnYSgHQni8j7yAw4l_YCPASUk9GmJ_xw",
+"8751461433:AAFZqspbPrpVtWvz8iIWHF1KJ2VbvMvaH-o",
+"8913796472:AAH7WBcmxizUqLaSwvKoWbOVkHAqs319fWw",
+"8839810837:AAFNSHghs0YY-MmknQvIJDv94L1DrSCLXIE",
+"8997762221:AAHGXEuIQsSTkp42XXdqdAdDiLXrxusbyuw",
+"8730191245:AAHRN0hdaFfuNr7OTxfP0n2UE6lgt5-WxYI",
+"8939315692:AAF4kE-0y8HiKRWfGnorpE_xIALdWXr6SZA",
+"8705765044:AAGXbYR72-SvS0hLSOzy2c6s7DSbY_NMRBI",
 ]
 
 FRIENDS = [
@@ -176,6 +176,8 @@ autoreact_chats:    Dict[int, str]     = {}
 autoreply_chats:    Dict[int, str]     = {}
 targetreply_chats:  Dict[int, dict]    = {}
 targetslide_chats:  Dict[int, dict]    = {}
+attack_targets:     Dict[int, int]     = {}
+_attack_seen:       Set[tuple]          = set()
 ncwar_targets:      Dict[int, str]     = {}
 _multiwar_active:   Dict[int, bool]    = {}
 _mgcnc_stop:        Optional[asyncio.Event] = None
@@ -2340,6 +2342,8 @@ _MENU_SECTIONS = [
      "│ -ʀʙ <ᴛ> [ɴ] 𝐁ᴜʀsᴛ 𝐍 𝐑ᴇᴘʟɪᴇs│\n"
      "│ -ᴍʀʀ <ᴛ>  𝐀ʟʟ 𝐁ᴏᴛs ⚡         │\n"
      "│  𝐒ᴛᴏᴘ: -sᴍʀʀ                  │\n"
+     "│ -ᴀᴛᴛᴀᴄᴋ <ᴛ>   𝐀ᴛᴛᴀᴄᴋ ᴍsɢ⚡         │\n"
+     "│  𝐒ᴛᴏᴘ: -sᴛᴏᴘᴀᴛᴛᴀᴄᴋ                 │\n"
      "└───────────────────────────────┘"),
     # 11 — CUSTOM TEMPLATES 
     ("┌────── 🎨 𝐂ᴜsᴛᴏᴍ 𝐍ᴄ 𝐓ᴘʟ ─────┐\n"
@@ -2498,7 +2502,7 @@ _MENU_SECTIONS = [
      "│ -ɴᴄ𝟏𝟎𝟖 ○ 𝐂ɪʀᴄʟᴇ  𝟎.𝟐𝟗s     │\n"
      "│ -ɴᴄ𝟏𝟎𝟗 ∾ 𝐖ᴀᴠᴇ    𝟎.𝟐𝟖s     │\n"
      "│ -ɴᴄ𝟏𝟏𝟎 ◇ 𝐃ɪᴀᴍᴏɴᴅ 𝟎.𝟐𝟗s     │\n"
-     "│ -ɴᴄ𝟏𝟏𝟏 ⁕ 𝐅ʟᴏᴡᴇʀ  𝟎.𝟐𝟖s     │\n"
+     "│ -ɴᴄ𝟏𝟏𝟏 ⁕ 𝐅ʟᴏᴡᴇʀ  𝟎.𝟐??s     │\n"
      "│ -ɴᴄ𝟏𝟏𝟐 ⌖ 𝐓ᴀʀɢᴇᴛ  𝟎.𝟐𝟖s     │\n"
      "│ -ɴᴄ𝟏𝟏𝟑 ⌬ 𝐓ʀɪ     𝟎.??𝟗s     │\n"
      "│ -ɴᴄ𝟏𝟏𝟒 ₪ 𝐒ʜᴇᴋᴇʟ  𝟎.𝟐??s     │\n"
@@ -2542,7 +2546,7 @@ _MENU_SECTIONS = [
      "│ • Video card                  │\n"
      "│ • Time + Date (IST)           │\n"
      "│ • Group name                  │\n"
-     "│ • Ꮋᴀᴛᴇʀ - @target             │\n"
+     "│ • 𝐓ᴀʀɢᴇᴛ - @target             │\n"
      "│ • DFN BY - @you               │\n"
      "│                               │\n"
      "│ 𝐄x: -gameover @hater          │\n"
@@ -2923,7 +2927,7 @@ async def cmd_allcmds(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         "  -𝐠𝐜𝐢𝐧𝐟𝐨  -𝐬𝐞𝐭𝐠𝐜𝐭𝐢𝐭𝐥𝐞  -𝐬𝐞𝐭𝐠𝐜𝐝𝐞𝐬𝐜\n"
         "  -𝐠𝐞𝐭𝐢𝐧𝐯𝐢𝐭𝐞  -𝐩𝐢𝐧𝐦𝐬𝐠  -𝐮𝐧𝐩𝐢𝐧𝐚𝐥𝐥\n"
         "  -𝐤𝐢𝐜𝐤𝐮𝐬𝐞𝐫  -𝐛𝐚𝐧𝐭𝐚𝐫𝐠𝐞𝐭  -𝐮𝐧𝐛𝐚𝐧𝐮𝐬𝐞𝐫\n"
-        "  -𝐦𝐮𝐭𝐞𝐮𝐬𝐞𝐫  -𝐮𝐧𝐦𝐮𝐭𝐞𝐮𝐬𝐞𝐫  -𝐠𝐜𝐥𝐞𝐚𝐯𝐞\n"
+        "  -𝐦𝐮𝐭𝐞𝐮𝐬𝐞𝐫  -𝐮𝐧𝐦𝐮𝐭𝐞𝐮𝐬𝐞𝐫  -??𝐜𝐥𝐞𝐚𝐯𝐞\n"
         "\n"
         "  🖼️ 𝐏𝐅𝐏\n"
         "  -𝐚𝐝𝐝𝐩𝐟𝐩  -𝐩𝐟𝐩𝐥𝐨𝐨𝐩  -𝐬𝐞𝐭𝐩𝐟𝐩𝐨𝐧𝐜𝐞\n"
@@ -5064,297 +5068,353 @@ async def cmd_delsong(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 # ═══════════════════════════════════════════
-#  🎵 MUSIC DOWNLOAD COMMANDS (JioSaavn / Spotify / YouTube)
+#  🎵 MUSIC DOWNLOAD COMMANDS (JioSaavn search)
+#  Replaced with the working frd.py search/download flow.
 # ═══════════════════════════════════════════
 
-@_guard
-async def cmd_play(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    """Download song from JioSaavn-like API. Usage: -play /play <song name>"""
+_MUSIC_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "Accept": "application/json",
+    "Referer": "https://www.jiosaavn.com/",
+}
+
+
+def _music_search_song(query: str):
+    """Search JioSaavn endpoints and return title, artist, URL and duration."""
+    q = urllib.parse.quote(query, safe="")
+    endpoints = [
+        f"https://saavn.sumit.co/api/search/songs?query={q}",
+        f"https://saavnx.vercel.app/api/search/songs?query={q}",
+    ]
+
+    for url in endpoints:
+        try:
+            response = requests.get(url, timeout=18, headers=_MUSIC_HEADERS)
+            if response.status_code != 200 or not response.text.strip().startswith(("{", "[")):
+                continue
+
+            data = response.json()
+            if isinstance(data, dict):
+                if isinstance(data.get("data"), dict):
+                    items = data["data"].get("results") or []
+                elif isinstance(data.get("data"), list):
+                    items = data["data"]
+                else:
+                    items = data.get("results") or []
+            elif isinstance(data, list):
+                items = data
+            else:
+                items = []
+
+            for song in items:
+                if not isinstance(song, dict):
+                    continue
+
+                title = song.get("name") or song.get("song") or song.get("title") or query
+                artists = []
+                artist_data = song.get("artists") or {}
+
+                if isinstance(artist_data, dict):
+                    for role in ("primary", "featured", "all"):
+                        for artist in (artist_data.get(role) or []):
+                            if isinstance(artist, dict) and artist.get("name"):
+                                artists.append(artist["name"])
+                        if artists:
+                            break
+
+                if not artists:
+                    raw_artists = song.get("primary_artists") or song.get("singers") or ""
+                    if isinstance(raw_artists, str) and raw_artists.strip():
+                        artists = [x.strip() for x in raw_artists.split(",") if x.strip()]
+
+                performer = ", ".join(artists) if artists else "JioSaavn"
+                media_url = None
+                downloads = song.get("downloadUrl") or song.get("download_url") or []
+
+                if isinstance(downloads, list) and downloads:
+                    by_quality = {
+                        str(item.get("quality", "")).lower(): item.get("url")
+                        for item in downloads
+                        if isinstance(item, dict) and item.get("url")
+                    }
+                    media_url = (
+                        by_quality.get("320kbps")
+                        or by_quality.get("160kbps")
+                        or by_quality.get("96kbps")
+                        or next(
+                            (item.get("url") for item in reversed(downloads)
+                             if isinstance(item, dict) and item.get("url")),
+                            None,
+                        )
+                    )
+
+                if not media_url:
+                    media_url = song.get("media_url")
+
+                if media_url and str(media_url).startswith("http"):
+                    try:
+                        duration = int(float(song.get("duration") or 0))
+                    except (TypeError, ValueError):
+                        duration = 0
+                    return title, performer, media_url, duration
+        except Exception:
+            continue
+
+    return None
+
+
+async def _music_send_song(update: Update, ctx: ContextTypes.DEFAULT_TYPE, source_label: str):
     msg = update.message or update.edited_message
     if not msg:
         return
-    song_name = _txt_arg(ctx)
-    if not song_name:
-        await _reply(msg, "❌ **Usage:** `-play [Gane Ka Naam]`\n**Example:** `-play Kesariya`")
+
+    query = _txt_arg(ctx).strip()
+    if not query:
+        command = source_label.lower()
+        await _reply(msg, f"Usage: `{command} <song name>`\\nExample: `{command} Tum Hi Ho`")
         return
 
-    status_msg = await msg.reply_text(f"🔍 **JioSaavn par search kar rahe hain:** `{song_name}`...")
+    status = await msg.reply_text(f"🔍 Searching: `{query}`...", parse_mode="Markdown")
+    file_path = None
+    audio_file = None
 
     try:
-        encoded = urllib.parse.quote(song_name, safe="")
-        api_url = f"https://saavnapi-nine.vercel.app/result/?query={encoded}"
-
-        response = requests.get(api_url, timeout=25).json()
-        songs = response.get('results', []) if isinstance(response, dict) else (response if isinstance(response, list) else [])
-        valid_songs = [s for s in songs if isinstance(s, dict) and s.get('media_url')]
-
-        if not valid_songs:
-            try:
-                await status_msg.edit_text(f"❌ JioSaavn par gana nahi mila: `{song_name}`")
-            except Exception:
-                pass
+        found = await asyncio.to_thread(_music_search_song, query)
+        if not found:
+            await status.edit_text(f"❌ Gana nahi mila: `{query}`", parse_mode="Markdown")
             return
 
-        song = valid_songs[0]
-        title = song.get('song') or song.get('title') or song_name
-        media_url = song.get('media_url')
-        performer = song.get('primary_artists') or "JioSaavn"
+        title, performer, media_url, duration = found
+        await status.edit_text(f"⏳ Downloading `{title}`...", parse_mode="Markdown")
 
-        try:
-            await status_msg.edit_text(f"⏳ **Downloading `{title}`...**")
-        except Exception:
-            pass
+        def _download():
+            r = requests.get(media_url, timeout=60, headers=_MUSIC_HEADERS)
+            r.raise_for_status()
+            return r.content
 
-        audio_bytes = requests.get(media_url, timeout=45).content
+        audio_bytes = await asyncio.to_thread(_download)
+        if not audio_bytes or len(audio_bytes) < 2000:
+            await status.edit_text(f"❌ Download fail: `{title}`", parse_mode="Markdown")
+            return
 
-        file_path = os.path.join(TEMP_DIR, f"play_{msg.message_id}.mp3")
+        os.makedirs(TEMP_DIR, exist_ok=True)
+        safe_id = f"{msg.chat_id}_{msg.message_id}_{'spotify' if 'Spotify' in source_label else 'play'}"
+        file_path = os.path.join(TEMP_DIR, f"song_{safe_id}.mp3")
+
         with open(file_path, "wb") as f:
             f.write(audio_bytes)
 
+        await status.edit_text(f"⬆️ Sending `{title}`...", parse_mode="Markdown")
+
+        audio_file = open(file_path, "rb")
+        kwargs = {
+            "audio": audio_file,
+            "title": str(title)[:100],
+            "performer": str(performer)[:100],
+            "caption": f"🎵 {title}\\n{source_label}",
+            "read_timeout": 120,
+            "write_timeout": 120,
+            "connect_timeout": 30,
+        }
+        if duration > 0:
+            kwargs["duration"] = duration
+
+        await msg.reply_audio(**kwargs)
+
         try:
-            await status_msg.edit_text(f"⬆️ **Uploading `{title}`...**")
+            await status.delete()
         except Exception:
             pass
 
-        await msg.reply_audio(
-            audio=file_path,
-            title=title,
-            performer=performer,
-            caption=f"🎵 **{title}**\n🧡 *Source: JioSaavn*",
-            reply_to_message_id=msg.message_id
-        )
-
-        if os.path.exists(file_path):
+    except (TimedOut, NetworkError, RetryAfter):
+        try:
+            await status.delete()
+        except Exception:
+            pass
+    except Exception as exc:
+        error_text = str(exc)
+        if "timeout" in error_text.lower() or "timed out" in error_text.lower():
+            try:
+                await status.delete()
+            except Exception:
+                pass
+            return
+        try:
+            await status.edit_text(
+                f"❌ Gana send nahi hua: `{error_text[:100]}`",
+                parse_mode="Markdown",
+            )
+        except Exception:
+            pass
+    finally:
+        if audio_file:
+            try:
+                audio_file.close()
+            except Exception:
+                pass
+        if file_path and os.path.exists(file_path):
             try:
                 os.remove(file_path)
             except Exception:
                 pass
 
-        try:
-            await status_msg.delete()
-        except Exception:
-            pass
 
-    except Exception as e:
-        err = str(e)
-        # TimedOut ignore — gana already aa chuka hota hai
-        if "Timed out" in err or "timed out" in err.lower() or "Timeout" in err:
-            try:
-                await status_msg.delete()
-            except Exception:
-                pass
-            return
-        try:
-            await status_msg.edit_text(f"❌ **Error:** `{err[:100]}`")
-        except Exception:
-            pass
+@_guard
+async def cmd_play(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    await _music_send_song(update, ctx, "🧡 JioSaavn")
 
 
 @_guard
 async def cmd_spotify(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    """Download song (same API, Spotify style caption). Usage: -spotify /spotify <song name>"""
-    msg = update.message or update.edited_message
-    if not msg:
-        return
-    song_name = _txt_arg(ctx)
-    if not song_name:
-        await _reply(msg, "❌ **Usage:** `-spotify [Gane Ka Naam]`\n**Example:** `-spotify Tum Hi Ho`")
-        return
-
-    status_msg = await msg.reply_text(f"🎧 **Spotify par search kar rahe hain:** `{song_name}`...")
-
-    try:
-        encoded = urllib.parse.quote(song_name, safe="")
-        api_url = f"https://saavnapi-nine.vercel.app/result/?query={encoded}"
-
-        response = requests.get(api_url, timeout=25).json()
-        songs = response.get('results', []) if isinstance(response, dict) else (response if isinstance(response, list) else [])
-        valid_songs = [s for s in songs if isinstance(s, dict) and s.get('media_url')]
-
-        if not valid_songs:
-            try:
-                await status_msg.edit_text(f"❌ Spotify par gana nahi mila: `{song_name}`")
-            except Exception:
-                pass
-            return
-
-        song = valid_songs[0]
-        title = song.get('song') or song.get('title') or song_name
-        media_url = song.get('media_url')
-        performer = song.get('primary_artists') or "Spotify"
-
-        try:
-            await status_msg.edit_text(f"⏳ **Downloading `{title}`...**")
-        except Exception:
-            pass
-
-        audio_bytes = requests.get(media_url, timeout=45).content
-
-        file_path = os.path.join(TEMP_DIR, f"spotify_{msg.message_id}.mp3")
-        with open(file_path, "wb") as f:
-            f.write(audio_bytes)
-
-        try:
-            await status_msg.edit_text(f"⬆️ **Uploading `{title}`...**")
-        except Exception:
-            pass
-
-        await msg.reply_audio(
-            audio=file_path,
-            title=title,
-            performer=performer,
-            caption=f"🎵 **{title}**\n🟢 *Source: Spotify*",
-            reply_to_message_id=msg.message_id
-        )
-
-        if os.path.exists(file_path):
-            try:
-                os.remove(file_path)
-            except Exception:
-                pass
-
-        try:
-            await status_msg.delete()
-        except Exception:
-            pass
-
-    except Exception as e:
-        err = str(e)
-        # TimedOut ignore — gana already aa chuka hota hai
-        if "Timed out" in err or "timed out" in err.lower() or "Timeout" in err:
-            try:
-                await status_msg.delete()
-            except Exception:
-                pass
-            return
-        try:
-            await status_msg.edit_text(f"❌ **Error:** `{err[:100]}`")
-        except Exception:
-            pass
+    # frd.py uses the same JioSaavn search backend and displays Spotify as the source label.
+    await _music_send_song(update, ctx, "🟢 Spotify")
 
 
 @_guard
 async def cmd_yt(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    """Download YouTube audio via yt-dlp. Usage: -yt /yt <song name or URL>"""
+    """Search YouTube and let the user select 1-5, then send the audio."""
     msg = update.message or update.edited_message
     if not msg:
         return
     if not _YTDLP_OK:
-        await _reply(msg, "❌ **yt-dlp installed nahi hai.**\n`pip install yt-dlp` karo.")
+        await _reply(msg, "❌ **yt-dlp installed nahi hai.**\n`pip install -U yt-dlp` karo.")
         return
 
-    query = _txt_arg(ctx)
+    query = _txt_arg(ctx).strip()
     if not query:
-        await _reply(msg, "❌ **Usage:** `-yt [Gane Ka Naam]`\n**Example:** `-yt Softly`")
+        await _reply(msg, "❌ **Usage:** `-yt <song name>`\n**Example:** `-yt Softly`\n\nSearch ke baad 1-5 me se number bhejo.")
         return
 
-    status_msg = await msg.reply_text(f"🔍 **YouTube par search kar rahe hain:** `{query}`...")
+    # If the user replies with 1-5, download the matching result from this chat's cache.
+    cache = ctx.chat_data.get("yt_cache", []) if ctx.chat_data is not None else []
+    if query.isdigit():
+        pick = int(query)
+        if not (1 <= pick <= min(5, len(cache))):
+            await _reply(msg, "❌ Pehle `-yt <song name>` se search karo, phir 1-5 me se number bhejo.")
+            return
+        selected = cache[pick - 1]
+        ctx.chat_data["yt_cache"] = []
+        url = selected.get("url")
+        if not url:
+            await _reply(msg, "❌ Is result ka YouTube URL nahi mila. Dobara search karo.")
+            return
 
-    temp_base = os.path.join(TEMP_DIR, f"yt_{msg.message_id}")
-    final_file = None
+        status_msg = await msg.reply_text(f"⏳ **Downloading:** `{selected.get('title', 'Audio')}`...")
+        temp_base = os.path.join(TEMP_DIR, f"yt_{msg.chat_id}_{msg.message_id}")
+        ydl_opts = {
+            "format": "bestaudio/best",
+            "postprocessors": [{
+                "key": "FFmpegExtractAudio",
+                "preferredcodec": "mp3",
+                "preferredquality": "192",
+            }],
+            "outtmpl": temp_base + ".%(ext)s",
+            "quiet": True,
+            "no_warnings": True,
+            "noplaylist": True,
+            "geo_bypass": True,
+            "nocheckcertificate": True,
+            "http_headers": {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/122.0.0.0 Safari/537.36"
+            },
+            "extractor_args": {"youtube": {"player_client": ["android", "ios", "web"]}},
+        }
+        if os.path.exists("cookies.txt"):
+            ydl_opts["cookiefile"] = "cookies.txt"
 
-    # Same simple options as original song.py (jo pehle chal raha tha)
-    ydl_opts = {
-        'format': 'bestaudio/best',
-        'postprocessors': [{
-            'key': 'FFmpegExtractAudio',
-            'preferredcodec': 'mp3',
-            'preferredquality': '192',
-        }],
-        'outtmpl': temp_base,
-        'quiet': True,
-        'no_warnings': True,
-        'default_search': 'ytsearch',
-        'noplaylist': True,
-        'geo_bypass': True,
-        'nocheckcertificate': True,
-        'http_headers': {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-        },
-        'extractor_args': {
-            'youtube': {
-                'player_client': ['android', 'ios', 'web'],
-            }
-        },
-    }
-
-    # cookies.txt optional — agar hai to use
-    if os.path.exists("cookies.txt"):
-        ydl_opts['cookiefile'] = "cookies.txt"
-
-    try:
+        final_file = temp_base + ".mp3"
         try:
-            await status_msg.edit_text("⏳ **Downloading from YouTube...**")
-        except Exception:
-            pass
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(url, download=True)
+                if info and info.get("entries"):
+                    info = info["entries"][0]
 
-        info = None
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(query, download=True)
-            if info and 'entries' in info and info['entries']:
-                info = info['entries'][0]
+            if not os.path.isfile(final_file):
+                # yt-dlp may retain the source extension if ffmpeg is unavailable.
+                candidates = [
+                    os.path.join(TEMP_DIR, name) for name in os.listdir(TEMP_DIR)
+                    if name.startswith(os.path.basename(temp_base) + ".")
+                    and name.lower().endswith((".mp3", ".m4a", ".webm", ".opus"))
+                ]
+                final_file = candidates[0] if candidates else ""
+            if not final_file or not os.path.isfile(final_file) or os.path.getsize(final_file) < 1000:
+                raise FileNotFoundError("Audio file nahi mili. FFmpeg install/check karo.")
 
-        title = (info or {}).get('title', query) if info else query
-        performer = (info or {}).get('uploader', 'YouTube') if info else 'YouTube'
-        # Find downloaded file (yt-dlp adds .mp3 after postprocess)
-        final_file = f"{temp_base}.mp3"
-        if not os.path.exists(final_file):
-            for f in os.listdir(TEMP_DIR):
-                if f.startswith(f"yt_{msg.message_id}") and f.lower().endswith(('.mp3', '.m4a', '.webm', '.opus')):
-                    final_file = os.path.join(TEMP_DIR, f)
-                    break
-
-        if not final_file or not os.path.exists(final_file) or os.path.getsize(final_file) < 1000:
-            raise FileNotFoundError("Download complete hua lekin audio file nahi mili")
-
-        try:
-            await status_msg.edit_text(f"⬆️ **Uploading `{title}`...**")
-        except Exception:
-            pass
-
-        await msg.reply_audio(
-            audio=final_file,
-            title=title,
-            performer=performer,
-            caption=f"🎵 **{title}**\n🔴 *Source: YouTube*",
-            reply_to_message_id=msg.message_id,
-        )
-
-        try:
+            title = (info or {}).get("title") or selected.get("title") or "YouTube Audio"
+            performer = (info or {}).get("uploader") or "YouTube"
+            await status_msg.edit_text(f"⬆️ **Uploading:** `{title[:80]}`...")
+            with open(final_file, "rb") as audio_file:
+                await msg.reply_audio(
+                    audio=audio_file,
+                    title=title[:100],
+                    performer=performer[:100],
+                    caption=f"🎵 **{title[:150]}**\n🔴 *Source: YouTube*",
+                    reply_to_message_id=msg.message_id,
+                )
             await status_msg.delete()
-        except Exception:
-            pass
+        except Exception as exc:
+            error = str(exc)
+            if "timed out" in error.lower() or "timeout" in error.lower():
+                try:
+                    await status_msg.delete()
+                except Exception:
+                    pass
+            else:
+                try:
+                    await status_msg.edit_text(f"❌ **YouTube download error:** `{error[:160]}`")
+                except Exception:
+                    pass
+        finally:
+            try:
+                for name in os.listdir(TEMP_DIR):
+                    if name.startswith(os.path.basename(temp_base) + "."):
+                        os.remove(os.path.join(TEMP_DIR, name))
+            except Exception:
+                pass
+        return
 
-    except Exception as e:
-        err = str(e)
-        # TimedOut ignore
-        if "Timed out" in err or "timed out" in err.lower() or "Timeout" in err:
-            try:
-                await status_msg.delete()
-            except Exception:
-                pass
-        elif "Sign in to confirm" in err or "not a bot" in err.lower() or "confirm you’re not a bot" in err:
-            tip = (
-                "❌ **YouTube Bot Detection**\n\n"
-                "YouTube block kar raha hai.\n"
-                "Fix: `cookies.txt` bot folder me daalo\n"
-                "(Chrome + Get cookies.txt LOCALLY extension)"
-            )
-            try:
-                await status_msg.edit_text(tip)
-            except Exception:
-                await _reply(msg, tip)
-        else:
-            try:
-                await status_msg.edit_text(f"❌ **Error:** `{err[:120]}`")
-            except Exception:
-                pass
-    finally:
-        # cleanup
+    # New search: fetch up to five results and cache them for the numeric selection.
+    status_msg = await msg.reply_text(f"🔍 **YouTube par search:** `{query[:100]}`...")
+    try:
+        search_opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "extract_flat": True,
+            "playlistend": 5,
+            "skip_download": True,
+        }
+        with yt_dlp.YoutubeDL(search_opts) as ydl:
+            result = ydl.extract_info(f"ytsearch5:{query}", download=False)
+        entries = (result or {}).get("entries") or []
+        results = []
+        for video in entries:
+            if not video:
+                continue
+            video_id = video.get("id")
+            video_url = video.get("webpage_url") or (f"https://www.youtube.com/watch?v={video_id}" if video_id else video.get("url"))
+            if video_url:
+                results.append({
+                    "title": video.get("title") or "Unknown title",
+                    "url": video_url,
+                    "duration": video.get("duration") or 0,
+                })
+            if len(results) == 5:
+                break
+
+        if not results:
+            await status_msg.edit_text(f"❌ **Koi video nahi mila:** `{query[:100]}`")
+            return
+        ctx.chat_data["yt_cache"] = results
+        lines = ["🎧 **YouTube Search Results**\n"]
+        for index, video in enumerate(results, 1):
+            duration = video["duration"]
+            duration_text = f"{int(duration) // 60}:{int(duration) % 60:02d}" if duration else "?"
+            lines.append(f"*{index}.* {video['title'][:65]}  `[{duration_text}]`")
+        lines.append(f"\nSelect karne ke liye: `-yt 1` se `-yt {len(results)}`")
+        await status_msg.edit_text("\n".join(lines))
+    except Exception as exc:
         try:
-            for f in os.listdir(TEMP_DIR):
-                if f.startswith(f"yt_{msg.message_id}"):
-                    os.remove(os.path.join(TEMP_DIR, f))
+            await status_msg.edit_text(f"❌ **YouTube search error:** `{str(exc)[:160]}`")
         except Exception:
             pass
 
@@ -5978,11 +6038,11 @@ async def cmd_deletegcpfp(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     for bot in _bots():
         try:
             await bot.delete_chat_photo(cid)
-            await _reply(msg, "✅ 𝐆𝐂 𝐏𝐡𝐨𝐭𝐨 𝐑𝐞𝐦𝐨𝐯𝐞𝐝")
+            await _reply(msg, "✅ 𝐆𝐂 𝐏𝐡𝐨𝐭𝐨 𝐑𝐞𝐦𝐨𝐯𝐞??")
             return
         except Exception:
             pass
-    await _reply(msg, "⚠️ 𝐅𝐚𝐢𝐥𝐞𝐝")
+    await _reply(msg, "⚠️ 𝐅𝐚??𝐥𝐞𝐝")
 
 
 # ═══════════════════════════════════════════
@@ -6499,7 +6559,7 @@ async def cmd_stopmentionraid(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not msg:
         return
     await tc.stop(msg.chat_id, "mentionraid")
-    await _reply(msg, "⛔ 𝐌𝐄𝐍𝐓𝐈𝐎𝐍 𝐑𝐀𝐈𝐃 𝐒𝐓𝐎𝐏𝐏𝐄𝐃")
+    await _reply(msg, "⛔ ??𝐄𝐍𝐓𝐈𝐎𝐍 𝐑𝐀𝐈𝐃 𝐒𝐓𝐎𝐏𝐏𝐄𝐃")
 
 # ═══════════════════════════════════════════
 #  PURGE COMMANDS
@@ -7215,10 +7275,38 @@ async def cmd_globalstop(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     _multiwar_active.clear()
     targetreply_chats.clear()
     targetslide_chats.clear()
+    attack_targets.clear()
+    _attack_seen.clear()
     pfploop_active.clear()
     replyflood_chats.clear()
     _nc_info.clear()
     await _reply(msg, f"🌐 𝐆𝐋𝐎𝐁𝐀𝐋 𝐒𝐓𝐎𝐏 — killed {total} tasks")
+
+@_guard
+async def cmd_attack(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    """Enable friendly, opt-out-able replies to the user replied to."""
+    msg = update.message or update.edited_message
+    if not msg:
+        return
+    if not msg.reply_to_message or not msg.reply_to_message.from_user:
+        await _reply(msg, "Use: /attack ( kisi user ke message ko reply karke )")
+        return
+    target = msg.reply_to_message.from_user
+    if target.is_bot:
+        await _reply(msg, "Bot ko target nahi kar sakte.")
+        return
+    attack_targets[msg.chat_id] = target.id
+    await _reply(msg, f"✅ 𝐀ᴛᴛᴀᴄᴋ 𝐑ᴇᴘʟʏ 𝐌ᴏᴅᴇ 𝐎ɴ 𝐅ᴏʀ {target.first_name}.\nStop: /stopattack")
+
+
+@_guard
+async def cmd_stopattack(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    msg = update.message or update.edited_message
+    if not msg:
+        return
+    attack_targets.pop(msg.chat_id, None)
+    await _reply(msg, "⛔ 𝐀ᴛᴛᴀᴄᴋ 𝐑ᴇᴘʟʏ 𝐌ᴏᴅᴇ 𝐎ғғ.")
+
 
 async def _on_message(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     msg = (update.message or update.edited_message
@@ -7231,6 +7319,93 @@ async def _on_message(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     uid  = user.id if user else None
 
     known_chats.add(cid)
+
+    # Friendly target-triggered replies (one response per incoming message).
+    target_uid = attack_targets.get(cid)
+    if uid and target_uid and uid == target_uid and not getattr(user, "is_bot", False):
+        key = (cid, msg.message_id)
+        if key not in _attack_seen:
+            _attack_seen.add(key)
+            if len(_attack_seen) > 5000:
+                _attack_seen.clear()
+                _attack_seen.add(key)
+            friendly_lines = [
+                "𝐊ʏᴀ 𝐑ᴇ 𝐑ᴀɴᴅɪᴋᴇ 𝐂ᴏᴏʟ 𝐁ᴀɴᴇɢᴀ 𝐓ᴜ 𝐂ʜᴀʟ 𝐀ʙ 𝐂ʜᴜᴅ 𝐀ᴘɴᴇ 𝐁ᴀᴀᴘ 𝐍ᴏ-ɴᴀᴍ𝐄 𝐒ᴇ - 🦢💘",
+        "𝐊ɪ 𝐌ᴀᴀ 𝐌ᴀʀʀ 𝐆ᴀʏɪ 𝐘ᴀᴀʀ - 𝐉ᴀɪ 𝐍ᴏ-ɴᴀᴍ𝐄 ! 🌙",
+        "acha beta 😂🔥👊🏻 ? coi na me toh teri maa codunga 😹💔🔥😆👊🏻💥",
+        "chudke bhaga kaise 😂💥🤣🤘🏻",
+        "ne toh 𝐍ᴏ-ɴᴀᴍ𝐄 ka lun muh me lelia 😂🙏🏻😂🙏🏻",
+        "try maa सूर्य☀ nikalte hi pel du 😹🔥💔",
+        "mkl lun te vaj 😂✊🏻💦",
+        "𝗧ᴍᴋ𝗕 pe 𝐍ᴏ-ɴᴀᴍ𝐄 ka hamla 😂⚔🔥💥",
+        "𝐂ʜʟ 𝐇ᴀʀᴍᴢᴀᴅ𝐈 𝐊ᴇ लड़के 💛🤍🩵",
+        "oi 𝐓ᴇʀɪ 𝐌‌ᴀᴀ गुलाम ₰🖤",
+        "chl rndyce chud ke dikha 😂💥🤣🔥",
+        "𝐊ɪ 𝐌ᴀᴀ 𝐌ᴀʀʀ 𝐆ᴀʏɪ naacho 💃🏻💃🏻🕺🏻🎶😂😆💞🔥 !",
+        "tera baap bass 𝐍ᴏ-ɴᴀᴍ𝐄 hai 😂🎀",
+        "try maa hagte hue paad mari -#😹🔥🥀",
+        "𝐓ᴇʀɪ 𝐌ᴜᴍᴍʏ 𝐂ʜᴏᴅ 𝐃ɪ 𝐍ᴏ-ɴᴀᴍ𝐄 𝐍ᴇ 𝐁ᴡᴀʜᴀʜᴀʜᴀ ⚜",
+"⋆｡ﾟ☁︎｡𝐂ʏᴜ 𝐑ᴇ मदरचोद 𝐍ᴏ-ɴᴀᴍ𝐄 बाप के सामने 𝐅ʏᴛᴇʀ 𝐁ᴀɴᴇɢᴀ ⋆𓂃 ོ☼𓂃 😂🔥",
+        "नहीं नहीं तेरी मां को 𝐒ɪʀғ 𝐍ᴏ-ɴᴀᴍ𝐄 बाप चोद सकता है ִֶָ𓂃 ࣪ ִֶָ👑་༘࿐ sᴀᴍᴊʜᴀ ʀᴀɴᴅɪᴋᴇ ???",
+        "तेरी मां का 𝐒ᴛʏʟɪsʜ भोसड़ा 😱",
+        "𝑻𝒆𝒓𝒚 𝒎𝒂𝒂 𝒓𝒂𝒏𝒅𝒂𝒍 𝒉 𝒃𝒂𝒔 𝒃𝒂𝒂𝒕 𝒌𝒉𝒂𝒕𝒂𝒎 😡🔥",
+        "सोच तेरी बहन को 𝐍ᴏ-ɴᴀᴍ𝐄 बाप का गुलाम चोद रहा 😎🔥",
+        "Hello hello?? Oxygen aarahi है? रण्डी पुत्र 🧘🏻",
+        "Shut up रंडीके वरना दुनिया यही बोलेगी तेरी बहन 𝐍ᴏ-ɴᴀᴍ𝐄 /~👑 बाप से सही chudi 🥵🔥",
+        "ᴛᴜ ᴏʀ ᴛᴇʀɪ ᴍᴀᴀ ᴅᴏɴᴏ 𝐍ᴏ-ɴᴀᴍ𝐄 बाप के ʟɴᴅ sᴇ ᴋᴀʙʜɪ ᴜᴛʜ ɴʜɪ ᴘᴀʏᴇ 😂🔥",
+"तेरे मां के दूदू के बीच मेरा lund fas gaya oops 🤪（ ͜.🍆 ͜.）",
+        "𝐓ᴇʀʏ 𝐁ʜᴇ𝐍 𝐊ᴇ ( ͜. ㅅ ͜. )🥛 ʏᴜᴍᴍʏ ",
+        "𓂃𝐒ɪᴅᴇ 𝐇ᴀᴛ 𝐆ᴜʟᴀᴍ 𝐓ᴇʀʏ 𝐌ᴀᴀ 𝐊ᴏ 𝐂ʜᴏᴅɴᴇ  मेरी रेलगाड़ी आ रही 🚂",
+        "⋆⭒˚.⋆🔭 𝐒ʜᴜᴛ 𝐔ᴘ 𝐑ᴀɴᴅɪᴋᴇ 𝐓ᴇʀɪ 𝐌ᴀᴀ 𝐊ɪ 𝐂ʜᴜᴅᴀɪ 𝐄ɴᴊᴏʏ 𝐊ʀ 𝐑ᴀʜᴀ 𝐓ᴇʟᴇ𝐒ᴄᴏᴘᴇ 𝐒ᴇ⋆⭒˚⋆🔭",
+"🇮🇳 ₊⁺⋆.˚ 𝐓ᴇʀɪ 𝐌ᴀᴀ 𝐊ᴇ 𝐒ᴀᴛʜ 𝐍ᴏ-ɴᴀᴍ𝐄 𝐁ᴀᴀᴘ 𝐀ᴜʀ 𝐈ɴᴅɪᴀ 𝐖ᴀʟᴇ 𝐁ʜɪ 𝐂ʜɪʟʟ 𝐊ᴀʀ 𝐑ʜᴇ🇮🇳 ₊⁺⋆.˚",
+        "🇯🇵 ₊⁺⋆.˚ 𝐓ᴇʀɪ 𝐌ᴀᴀ 𝐊ᴇ 𝐒ᴀᴛʜ 𝐍ᴏ-ɴᴀᴍ𝐄 𝐁ᴀᴀᴘ 𝐀ᴜʀ 𝐉ᴀᴘᴀɴ 𝐖ᴀʟᴇ 𝐁ʜɪ 𝐂ʜɪʟʟ 𝐊ᴀʀ 𝐑ʜᴇ🇯🇵 ₊⁺⋆.˚",
+        " ₊⁺🇺🇸 ₊⁺⋆.˚ 𝐓ᴇʀɪ 𝐌ᴀᴀ 𝐊ᴇ 𝐒ᴀᴛʜ 𝐍ᴏ-ɴᴀᴍ𝐄 𝐁ᴀᴀᴘ 𝐀ᴜʀ 𝐔𝐒𝐀 𝐖ᴀʟᴇ 𝐁ʜɪ 𝐂ʜɪʟʟ 𝐊ᴀʀ 𝐑ʜᴇ🇺🇸 ₊⁺⋆.˚",
+        "🇬🇧 ₊⁺⋆.˚ 𝐓ᴇʀɪ 𝐌ᴀᴀ 𝐊ᴇ 𝐒ᴀᴛʜ 𝐍ᴏ-ɴᴀᴍ𝐄 𝐁ᴀᴀᴘ 𝐀ᴜʀ 𝐔𝐊 𝐖ᴀʟᴇ 𝐁ʜɪ 𝐂ʜɪʟʟ 𝐊ᴀʀ 𝐑ʜᴇ🇬🇧 ₊⁺⋆.˚",
+        "🇰🇷 ₊⁺⋆.˚𝐓ᴇʀɪ 𝐌ᴀᴀ 𝐊ᴇ 𝐒ᴀᴛʜ 𝐍ᴏ-ɴᴀᴍ𝐄 𝐁ᴀᴀᴘ 𝐀ᴜʀ 𝐊ᴏʀᴇᴀ 𝐖ᴀʟᴇ 𝐁ʜɪ 𝐂ʜɪʟʟ 𝐊ᴀʀ 𝐑ʜᴇ🇰🇷 ₊⁺⋆.˚",
+        "🇩🇪 𝐓ᴇʀɪ 𝐌ᴀᴀ 𝐊ᴇ 𝐒ᴀᴛʜ 𝐍ᴏ-ɴᴀᴍ𝐄 𝐁ᴀᴀᴘ 𝐀ᴜʀ 𝐆ᴇʀᴍᴀɴʏ 𝐖ᴀʟᴇ 𝐁ʜɪ 𝐂ʜɪʟʟ 𝐊ᴀʀ 𝐑ʜᴇ🇩🇪 ₊⁺⋆.˚",
+"⚔️ Teri aukat nahi mujhse ladhne ki randike 😂🔥",
+        "💥 Chal bhaag yahan se chutiye warna maar khayega 🤣⚔️",
+        "𝐒ᴀʏ 𝐍ᴏ-ɴᴀᴍ𝐄 𝐃ᴀᴅʏ 𓆩💗𓆪",
+    "𝐖ᴏ ʙʜɪ ᴋʏᴀ ᴅɪɴ ᴛʜᴇ ᴊᴀʙ ᴛʀʏ ᴍᴀᴀ ᴍᴜᴊʜᴇ 𝐀ᴘɴᴀ 𝐂ʜᴜᴛ 𝐃ᴇᴛɪ ᴛʜɪ ʏᴀᴀʀ 💔🥀👌🏻",
+    "𝐀ᴡᴀᴢ 𝐍ɪᴄʜᴇ 𝐆ᴜʟᴀᴀᴍ 🤢👇🏻",
+    "𝐓ʀʏ 𝐌ᴀᴀ ɴᴇ 𝐂ʜᴜᴅɴᴇ 𝐌ᴀɪ ɢᴏʟᴅ 𝐌ᴇᴅᴀʟ 𝐉ᴇᴇᴛᴀ ᴇʏ 𝐃ᴏꜱᴛ 🤩👑",
+    "𝐓ᴇʀɪ 𝐌ᴀᴀ ᴋɪ 𝐂ʜᴜᴛ 𝐌ᴇ 𝐌ᴇʀᴀ 𝐋ᴜɴᴅ 🖕🏻😈",
+    "𝐁ʜᴏꜱᴀᴅɪᴋᴇ 𝐀ᴘɴɪ 𝐁ᴇʜᴇɴ 𝐂ʜᴜᴅᴀ 🖕🏻😈",
+    "𝐑ᴀɴᴅɪ ᴋᴇ 𝐁ᴀᴄᴄʜᴇ 𝐀ᴜᴋᴀᴛ 𝐌ᴇ 𝐑ᴇʜ 🖕🏻😈",
+    "𝐌ᴀᴅᴀʀᴄʜᴏᴅ 𝐓ᴇʀɪ 𝐌ᴀᴀ ᴋɪ 𝐂ʜᴜᴛ 🖕🏻😈",
+    "𝐓ᴇʀɪ 𝐌ᴀᴀ ᴋᴀ 𝐁ʜᴏꜱᴅᴀ ᴋʜᴏʟ ᴅᴜɴɢᴀ 🔓😈",
+    "𝐁ʜᴇɴᴄʜᴏᴅ 𝐀ᴘɴɪ 𝐀ᴜᴋᴀᴛ 𝐌ᴇ 𝐑ᴇʜ 🤡💩",
+    "𝐓𝐌𝐊𝐂 ᴘᴇ 𝐂ʜᴀᴘᴘᴀʟ 𝐌ᴀᴀʀᴜɴɢᴀ 👟💥",
+    "𝐁ʜᴏꜱᴅɪᴋᴇ 𝐓ᴇʀɪ 𝐊ʜᴀɴᴅᴀɴ ᴋɪ 𝐁𝐊𝐂 💀🖕🏻",
+    "𝐑ᴀɴᴅɪ ᴋɪ 𝐀ᴜʟᴀᴅ ᴄʜᴜᴘ ʜᴏ ᴊᴀ 🔇😒",
+    "𝐆ᴜʟᴀᴀᴍ ʜᴇɪ ᴛᴜ ᴍᴇʀᴀ ᴀʙ ᴀᴜʀ ʀᴀʜᴇɢᴀ ʙʜɪ 👑😎",
+    "𝐓ᴇʀɪ 𝐁ᴇʜᴇɴ ᴋɪ 𝐂ʜᴜᴛ 𝐌ᴇ 𝐌ɪʀᴄʜɪ 🌶️🖕🏻",
+    "𝐌ᴀᴅᴀʀᴄʜᴏᴅ 𝐓ᴇʀɪ 𝐌ᴀᴀ ᴋɪ 𝐂ʜᴜᴛ 𝐌ᴇ 𝐏ᴀɪʀ 🦶🏻😈",
+    "𝐁ʜᴏꜱᴀᴅɪᴋᴇ 𝐓ᴇʀɪ 𝐁ᴇʜᴇɴ ᴋᴀ 𝐁ʜᴏꜱᴅᴀ 🗑️😏",
+    "𝐑ᴀɴᴅɪ ᴋᴀ 𝐏ɪʟʟᴀ ʜᴀɪ ᴛᴜ 🐕💩",
+    "𝐓ᴇʀɪ 𝐌ᴀᴀ ᴋᴏ 𝐁ᴀᴢᴀᴀʀ 𝐌ᴇ 𝐂ʜᴏᴅᴜɴɢᴀ 🌃😈",
+    "𝐓ᴇʀɪ 𝐌ᴀᴀ ᴋɪ 𝐂ʜᴜᴛ 𝐌ᴇ 𝐆ᴀʀᴀᴍ 𝐓ᴇʟ 🌡️🖕🏻",
+    "𝐌ᴀᴅᴀʀᴄʜᴏᴅ 𝐓ᴇʀɪ 𝐁ᴇʜᴇɴ ᴍᴇʀɪ 𝐑ᴀɴᴅɪ 💋👿",
+    "𝐑ᴀɴᴅɪ ᴋᴇ 𝐁ᴀᴄᴄʜᴇ 𝐓ᴇʀɪ 𝐌ᴀᴀ ᴋɪ 𝐂ʜᴜᴛ 🖕🏻😈",
+    "𝐓ᴇʀɪ 𝐁ᴇʜᴇɴ ᴋᴏ 𝐑ᴀᴀᴛ ʙʜᴀʀ 𝐂ʜᴏᴅᴜɴɢᴀ 🌙😈",
+    "𝐑ᴀɴᴅɪ ᴋᴀ 𝐁ᴀᴄᴄʜᴀ ʜᴀɪ ᴛᴜ ꜱᴀᴀʟᴇ 🤡💀",
+    "𝐓ᴇʀɪ 𝐌ᴀᴀ ᴋɪ 𝐂ʜᴜᴛ 𝐌ᴇ 𝐌ᴇʀᴀ 𝐉ᴏᴏᴛᴀ 👞🖕🏻",
+    "𝐍ᴏ-ɴᴀᴍ𝐄 𝐃ᴀᴅʏ ᴋᴀ 𝐆ᴜʟᴀᴀᴍ ʜᴀɪ ᴛᴜ 🥀😤",
+    "ᴊɪꜱ ᴅɪɴ ᴛᴜ ᴘᴀɪᴅᴀ ʜᴜᴀ 𝐓ᴇʀɪ 𝐌ᴀᴀ ɴᴇ ꜱᴏᴄʜᴀ ᴛʜᴀ ᴋᴀꜱʜ ᴀʙᴏʀᴛ ᴋᴀʀ ᴅᴇᴛɪ 💀🥀",
+    "𝐀ᴘɴɪ 𝐀ᴜᴋᴀᴛ ᴅᴇᴋʜ ᴋᴜᴛᴛᴇ 🐕😂",
+    "𝐆ᴀʟɪ ᴋᴀ 𝐊ᴜᴛᴛᴀ ʜᴀɪ ᴛᴜ 🐕🗑️",
+    "𝐓ᴇʀɪ 𝐌ᴀᴀ ɴᴇ ᴍᴜᴊʜᴇ ᴅᴇᴋʜ ᴋᴇ ꜱᴏᴄʜᴀ ᴋᴀꜱʜ ʏᴇ ᴍᴇʀᴀ ʙᴇᴛᴀ ʜᴏᴛᴀ 🫦😏",
+    "𝐂ʜᴜᴘ ᴋᴀʀ 𝐌ᴀᴅᴀʀᴄʜᴏᴅ ᴛᴇʀɪ ᴀᴜᴋᴀᴛ ɴᴀʜɪ ᴍᴇʀᴇ ꜱᴀᴀᴍɴᴇ ʙᴏʟɴᴇ ᴋɪ 🤐💀",
+    "𝐓ᴇʀɪ 𝐌ᴀᴀ ᴋɪ 𝐂ʜᴜᴅᴀɪ ᴍᴇ ᴊᴀʙ ᴍᴀɪ ᴛʜᴀ ᴛᴏ ᴛᴜ ᴘᴀɪᴅᴀ ʜᴜᴀ 💀😂",
+    "𝐁ʜᴀɢ ʏᴀʜᴀɴ ꜱᴇ ᴋᴜᴛᴛᴇ ᴋᴇ ᴘɪʟʟᴇ 🐕💨",
+    "𝐓ᴇʀɪ 𝐁ᴇʜᴇɴ ᴋɪ ꜱᴀᴅɪ 𝐌ᴇ ᴍᴇʀᴀ ʟᴜɴᴅ 💍😈",
+    "𝐌ᴀᴅᴀʀᴄʜᴏᴅ ᴀᴘɴɪ 𝐌ᴀᴀ ᴍᴀᴛ ᴄʜᴜᴅᴀ 🖕🏻👹",
+    "𝐁ʜᴇɴᴄʜᴏᴅ 𝐓ᴇʀɪ 𝐊ʜᴀɴᴅᴀɴ ᴋɪ 𝐁𝐊𝐂 💀🖕🏻",
+            ]
+            try:
+                await msg.reply_text(random.choice(friendly_lines))
+            except Exception:
+                pass
 
     if cid in autoreply_chats:
         try:
@@ -7366,7 +7541,7 @@ async def cmd_gameover(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         f"\n"
         f"Ꮐʀᴏᴜᴘ - {group_name}\n"
         f"\n"
-        f"Ꮋᴀᴛᴇʀ - {target_mention}\n"
+        f"𝐓ᴀʀɢᴇᴛ - {target_mention}\n"
         f"\n"
         f"Ͳᴇʀɪ Ꮇᴀᴀ Ꮯʜᴜᴅ Ꮶᴇ Ꭰꜰɴ Ᏼʏ - {by_mention}\n"
         f"════════════════════════"
@@ -7628,6 +7803,8 @@ CMD_MAP: Dict[str, Any] = {
     "unmuteuser":        cmd_unmuteuser,
     "setpfponce":        cmd_setpfponce,
     "deletegcpfp":       cmd_deletegcpfp,
+    "attack":            cmd_attack,
+    "stopattack":        cmd_stopattack,
     "swipespam":         cmd_swipespam,
     "stopswipe":         cmd_stopswipe,
     "burstspam":         cmd_burstspam,
